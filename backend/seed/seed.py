@@ -1,11 +1,13 @@
 """
 Seed script — inserts 10,000 employees using bulk inserts for performance.
 
+Idempotent: automatically clears existing employees before re-seeding,
+so engineers can run this script repeatedly without errors.
+
 Usage:
     cd backend
     python seed/seed.py                  # seed 10,000 employees
     python seed/seed.py --count 500      # seed a different count
-    python seed/seed.py --clear          # clear existing data first
 """
 import argparse
 import os
@@ -17,7 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from sqlalchemy import create_engine, delete, text
+from sqlalchemy import create_engine, delete, func, select, text
 from sqlalchemy.orm import Session
 
 from app.database import Base
@@ -189,7 +191,7 @@ def generate_employees(first_names: list, last_names: list, count: int) -> list[
     return records
 
 
-def seed(count: int = 10000, clear: bool = False) -> None:
+def seed(count: int = 10000) -> None:
     engine = create_engine(
         DATABASE_URL,
         connect_args={"check_same_thread": False} if "sqlite" in DATABASE_URL else {},
@@ -211,8 +213,9 @@ def seed(count: int = 10000, clear: bool = False) -> None:
     t0 = time.perf_counter()
 
     with Session(engine) as session:
-        if clear:
-            print("Clearing existing employees...")
+        existing = session.execute(select(func.count(Employee.id))).scalar_one()
+        if existing > 0:
+            print(f"Clearing {existing:,} existing employees...")
             session.execute(delete(Employee))
             session.commit()
 
@@ -235,7 +238,6 @@ def seed(count: int = 10000, clear: bool = False) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Seed the salary management database")
     parser.add_argument("--count", type=int, default=10000, help="Number of employees to seed")
-    parser.add_argument("--clear", action="store_true", help="Clear existing data before seeding")
     args = parser.parse_args()
 
-    seed(count=args.count, clear=args.clear)
+    seed(count=args.count)
