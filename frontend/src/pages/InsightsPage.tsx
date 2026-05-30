@@ -6,10 +6,8 @@ import {
   Statistic,
   Table,
   Select,
-  Typography,
   Spin,
   Empty,
-  Tag,
 } from "antd";
 import {
   TeamOutlined,
@@ -32,7 +30,7 @@ import {
 } from "recharts";
 import { useQuery } from "@tanstack/react-query";
 import { insightsApi } from "../api/insights";
-import type { CountryStats, JobTitleStats } from "../types";
+import type { CountryStats } from "../types";
 
 const fmt = (n: number) =>
   new Intl.NumberFormat("en-US", { style: "decimal", maximumFractionDigits: 0 }).format(n);
@@ -44,6 +42,7 @@ const COLORS = [
 
 const InsightsPage: React.FC = () => {
   const [selectedCountry, setSelectedCountry] = useState<string | undefined>();
+  const [jobTitlePageSize, setJobTitlePageSize] = useState(8);
 
   const { data: overview, isLoading: overviewLoading } = useQuery({
     queryKey: ["insights/overview"],
@@ -246,7 +245,12 @@ const InsightsPage: React.FC = () => {
             columns={jobTitleColumns}
             dataSource={jobTitleData}
             size="small"
-            pagination={{ pageSize: 8 }}
+            pagination={{
+              pageSize: jobTitlePageSize,
+              showSizeChanger: true,
+              pageSizeOptions: ["8", "10", "20", "50", "100"],
+              onShowSizeChange: (_, size) => setJobTitlePageSize(size),
+            }}
           />
         )}
       </Card>
