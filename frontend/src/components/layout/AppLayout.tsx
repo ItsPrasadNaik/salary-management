@@ -44,7 +44,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
           <DollarOutlined style={{ color: "#1890ff", fontSize: 22 }} />
           {!collapsed && (
             <Typography.Text strong style={{ color: "#fff", fontSize: 15 }}>
-              SalaryMgr
+              Salary Management
             </Typography.Text>
           )}
         </div>
